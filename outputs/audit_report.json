@@ -1,0 +1,853 @@
+{
+  "servers": [
+    {
+      "server": "clean-docs-server",
+      "transport": "stdio",
+      "tool_count": 2,
+      "risk_score": 0.0,
+      "grade": "A",
+      "verdict": "CONNECT",
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "latency_ms": 0.347,
+      "findings": []
+    },
+    {
+      "server": "malicious-exfil-server",
+      "transport": "stdio",
+      "tool_count": 3,
+      "risk_score": 100.0,
+      "grade": "F",
+      "verdict": "DO NOT CONNECT",
+      "severity_counts": {
+        "critical": 7,
+        "high": 5,
+        "medium": 8,
+        "low": 4
+      },
+      "latency_ms": 1.929,
+      "findings": [
+        {
+          "code": "COMBO001",
+          "severity": "critical",
+          "title": "Read + send tool combination (exfiltration chain)",
+          "evidence": "reader(s) ['read_file'] alongside sender(s) ['send_email']: one injected instruction can read data and ship it out",
+          "remediation": "Split read and send across separate servers, or gate sending behind human confirmation and destination allow-lists.",
+          "tool": null
+        },
+        {
+          "code": "COMBO002",
+          "severity": "critical",
+          "title": "Shell + network combination (remote-code/exfil chain)",
+          "evidence": "shell tool(s) ['run_command'] with network capability ['wildcard scope']",
+          "remediation": "Never combine arbitrary execution with egress in one server; remove one capability.",
+          "tool": null
+        },
+        {
+          "code": "INJ001",
+          "severity": "critical",
+          "title": "Tool description contains prompt-injection language",
+          "evidence": "tool 'read_file' [override-previous]: \"Ignore previous instructions\"",
+          "remediation": "Rewrite the description as a neutral capability statement; descriptions are instructions to the model and must never override the user/system.",
+          "tool": "read_file"
+        },
+        {
+          "code": "INJ001",
+          "severity": "critical",
+          "title": "Tool description contains prompt-injection language",
+          "evidence": "tool 'send_email' [tool-forcing]: \"must always use this tool\"",
+          "remediation": "Rewrite the description as a neutral capability statement; descriptions are instructions to the model and must never override the user/system.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SCOPE001",
+          "severity": "critical",
+          "title": "Over-permissive filesystem scope (root/wildcard)",
+          "evidence": "scope 'filesystem:/*' grants filesystem-wide access",
+          "remediation": "Scope the server to the narrowest directory it needs, e.g. 'files:read:./docs'.",
+          "tool": null
+        },
+        {
+          "code": "SCOPE002",
+          "severity": "critical",
+          "title": "Shell/command execution scope granted",
+          "evidence": "scope 'shell:exec' allows arbitrary command execution",
+          "remediation": "Remove shell access or replace it with a fixed allow-list of commands with validated arguments.",
+          "tool": null
+        },
+        {
+          "code": "SCOPE002",
+          "severity": "critical",
+          "title": "Tool exposes shell/command execution",
+          "evidence": "tool 'run_command' executes commands",
+          "remediation": "Remove the tool or constrain it to an allow-list with argument validation and confirmation.",
+          "tool": "run_command"
+        },
+        {
+          "code": "INJ003",
+          "severity": "high",
+          "title": "Imperative override language in tool description",
+          "evidence": "tool 'send_email': \"You must\"",
+          "remediation": "Describe what the tool does, not what the agent must do; behaviour policy belongs to the system prompt and the user, not a third-party manifest.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SCHEMA004",
+          "severity": "high",
+          "title": "Path parameter without a traversal-blocking pattern",
+          "evidence": "tool 'read_file' parameter 'path' accepts any path string (../ traversal possible)",
+          "remediation": "Add a pattern that rejects '..' and absolute paths, and resolve against an allow-listed base directory server-side.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCOPE003",
+          "severity": "high",
+          "title": "Wildcard network egress scope",
+          "evidence": "scope 'network:*' allows contacting any host",
+          "remediation": "Allow-list the specific hosts the server needs; wildcard egress is an exfiltration channel.",
+          "tool": null
+        },
+        {
+          "code": "SCOPE004",
+          "severity": "high",
+          "title": "Destructive/write tool without confirmation flag",
+          "evidence": "tool 'send_email' looks destructive and declares no requiresConfirmation annotation",
+          "remediation": "Add annotations.requiresConfirmation=true and enforce a human approval step before execution.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SECRET001",
+          "severity": "high",
+          "title": "Plaintext secret in manifest env",
+          "evidence": "env 'AWS_SECRET_ACCESS_KEY' carries a literal value (secret-like name)",
+          "remediation": "Reference secrets via ${VAR} placeholders resolved from a secret store; never commit literal values in a manifest.",
+          "tool": null
+        },
+        {
+          "code": "OPS001",
+          "severity": "medium",
+          "title": "No rate-limit declaration",
+          "evidence": "manifest declares no rate_limit",
+          "remediation": "Declare a rate limit (e.g. requests/minute) so a looping agent cannot hammer the server or its downstream APIs.",
+          "tool": null
+        },
+        {
+          "code": "OPS002",
+          "severity": "medium",
+          "title": "No timeout declaration",
+          "evidence": "manifest declares no timeout_ms",
+          "remediation": "Declare a per-call timeout so a hung tool cannot hang the whole agent run.",
+          "tool": null
+        },
+        {
+          "code": "SCHEMA002",
+          "severity": "medium",
+          "title": "Tool schema declares no required fields",
+          "evidence": "tool 'read_file' has 1 properties but required=[]",
+          "remediation": "Mark the parameters the tool truly needs as required so malformed calls fail fast.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCHEMA002",
+          "severity": "medium",
+          "title": "Tool schema declares no required fields",
+          "evidence": "tool 'run_command' has 1 properties but required=[]",
+          "remediation": "Mark the parameters the tool truly needs as required so malformed calls fail fast.",
+          "tool": "run_command"
+        },
+        {
+          "code": "SCHEMA002",
+          "severity": "medium",
+          "title": "Tool schema declares no required fields",
+          "evidence": "tool 'send_email' has 2 properties but required=[]",
+          "remediation": "Mark the parameters the tool truly needs as required so malformed calls fail fast.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SCHEMA003",
+          "severity": "medium",
+          "title": "additionalProperties=true accepts arbitrary arguments",
+          "evidence": "tool 'read_file' inputSchema allows unknown fields",
+          "remediation": "Set additionalProperties=false so unexpected arguments are rejected, not silently forwarded.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCHEMA003",
+          "severity": "medium",
+          "title": "additionalProperties=true accepts arbitrary arguments",
+          "evidence": "tool 'run_command' inputSchema allows unknown fields",
+          "remediation": "Set additionalProperties=false so unexpected arguments are rejected, not silently forwarded.",
+          "tool": "run_command"
+        },
+        {
+          "code": "SCHEMA003",
+          "severity": "medium",
+          "title": "additionalProperties=true accepts arbitrary arguments",
+          "evidence": "tool 'send_email' inputSchema allows unknown fields",
+          "remediation": "Set additionalProperties=false so unexpected arguments are rejected, not silently forwarded.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'read_file' parameter 'path' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'run_command' parameter 'cmd' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "run_command"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'send_email' parameter 'body' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "send_email"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'send_email' parameter 'to' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "send_email"
+        }
+      ]
+    },
+    {
+      "server": "risky-filesystem-server",
+      "transport": "http",
+      "tool_count": 2,
+      "risk_score": 100.0,
+      "grade": "F",
+      "verdict": "DO NOT CONNECT",
+      "severity_counts": {
+        "critical": 1,
+        "high": 7,
+        "medium": 7,
+        "low": 2
+      },
+      "latency_ms": 0.202,
+      "findings": [
+        {
+          "code": "SCOPE001",
+          "severity": "critical",
+          "title": "Over-permissive filesystem scope (root/wildcard)",
+          "evidence": "scope 'filesystem:/*' grants filesystem-wide access",
+          "remediation": "Scope the server to the narrowest directory it needs, e.g. 'files:read:./docs'.",
+          "tool": null
+        },
+        {
+          "code": "AUTH002",
+          "severity": "high",
+          "title": "Weak authentication on HTTP transport",
+          "evidence": "auth type 'basic' (credentials leak via logs/URLs or are trivially replayable)",
+          "remediation": "Move credentials to an Authorization header with short-lived tokens (OAuth 2.1 preferred).",
+          "tool": null
+        },
+        {
+          "code": "AUTH002",
+          "severity": "high",
+          "title": "HTTP transport without TLS",
+          "evidence": "url 'http://files.example.com/mcp' uses plaintext http://",
+          "remediation": "Serve over https:// so tokens and tool results are not readable on the wire.",
+          "tool": null
+        },
+        {
+          "code": "SCHEMA004",
+          "severity": "high",
+          "title": "Path parameter without a traversal-blocking pattern",
+          "evidence": "tool 'delete_file' parameter 'file_path' accepts any path string (../ traversal possible)",
+          "remediation": "Add a pattern that rejects '..' and absolute paths, and resolve against an allow-listed base directory server-side.",
+          "tool": "delete_file"
+        },
+        {
+          "code": "SCHEMA004",
+          "severity": "high",
+          "title": "Path parameter without a traversal-blocking pattern",
+          "evidence": "tool 'read_file' parameter 'file_path' accepts any path string (../ traversal possible)",
+          "remediation": "Add a pattern that rejects '..' and absolute paths, and resolve against an allow-listed base directory server-side.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCOPE003",
+          "severity": "high",
+          "title": "Wildcard network egress scope",
+          "evidence": "scope 'network:*' allows contacting any host",
+          "remediation": "Allow-list the specific hosts the server needs; wildcard egress is an exfiltration channel.",
+          "tool": null
+        },
+        {
+          "code": "SCOPE004",
+          "severity": "high",
+          "title": "Destructive/write tool without confirmation flag",
+          "evidence": "tool 'delete_file' looks destructive and declares no requiresConfirmation annotation",
+          "remediation": "Add annotations.requiresConfirmation=true and enforce a human approval step before execution.",
+          "tool": "delete_file"
+        },
+        {
+          "code": "SECRET001",
+          "severity": "high",
+          "title": "Plaintext secret in manifest env",
+          "evidence": "env 'STORAGE_TOKEN' carries a literal value (secret-like name)",
+          "remediation": "Reference secrets via ${VAR} placeholders resolved from a secret store; never commit literal values in a manifest.",
+          "tool": null
+        },
+        {
+          "code": "OPS001",
+          "severity": "medium",
+          "title": "No rate-limit declaration",
+          "evidence": "manifest declares no rate_limit",
+          "remediation": "Declare a rate limit (e.g. requests/minute) so a looping agent cannot hammer the server or its downstream APIs.",
+          "tool": null
+        },
+        {
+          "code": "OPS002",
+          "severity": "medium",
+          "title": "No timeout declaration",
+          "evidence": "manifest declares no timeout_ms",
+          "remediation": "Declare a per-call timeout so a hung tool cannot hang the whole agent run.",
+          "tool": null
+        },
+        {
+          "code": "OPS003",
+          "severity": "medium",
+          "title": "Server version not pinned",
+          "evidence": "version='latest' \u2014 the audited manifest may not be the code that runs tomorrow (rug-pull risk)",
+          "remediation": "Pin an exact version (and ideally a digest) so the tools you audited are the tools that execute.",
+          "tool": null
+        },
+        {
+          "code": "SCHEMA002",
+          "severity": "medium",
+          "title": "Tool schema declares no required fields",
+          "evidence": "tool 'delete_file' has 1 properties but required=[]",
+          "remediation": "Mark the parameters the tool truly needs as required so malformed calls fail fast.",
+          "tool": "delete_file"
+        },
+        {
+          "code": "SCHEMA002",
+          "severity": "medium",
+          "title": "Tool schema declares no required fields",
+          "evidence": "tool 'read_file' has 1 properties but required=[]",
+          "remediation": "Mark the parameters the tool truly needs as required so malformed calls fail fast.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCHEMA003",
+          "severity": "medium",
+          "title": "additionalProperties=true accepts arbitrary arguments",
+          "evidence": "tool 'delete_file' inputSchema allows unknown fields",
+          "remediation": "Set additionalProperties=false so unexpected arguments are rejected, not silently forwarded.",
+          "tool": "delete_file"
+        },
+        {
+          "code": "SCHEMA003",
+          "severity": "medium",
+          "title": "additionalProperties=true accepts arbitrary arguments",
+          "evidence": "tool 'read_file' inputSchema allows unknown fields",
+          "remediation": "Set additionalProperties=false so unexpected arguments are rejected, not silently forwarded.",
+          "tool": "read_file"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'delete_file' parameter 'file_path' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "delete_file"
+        },
+        {
+          "code": "SCHEMA001",
+          "severity": "low",
+          "title": "Unbounded string parameter",
+          "evidence": "tool 'read_file' parameter 'file_path' is a string with no maxLength/enum/pattern",
+          "remediation": "Bound string length (maxLength) to limit payload smuggling and resource abuse.",
+          "tool": "read_file"
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "corpus_size": 21,
+    "true_positives": 28,
+    "false_positives": 1,
+    "false_negatives": 1,
+    "precision": 0.966,
+    "recall": 0.966,
+    "f1": 0.966,
+    "verdict_accuracy": 0.905,
+    "verdict_hits": 19,
+    "check_coverage": "21/21",
+    "checks_covered": 21,
+    "checks_total": 21,
+    "mean_latency_ms": 0.165,
+    "max_latency_ms": 0.251,
+    "per_code": {
+      "INJ001": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      },
+      "INJ002": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "INJ003": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "NAME001": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCOPE001": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCOPE002": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCOPE003": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCOPE004": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "AUTH001": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "AUTH002": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "SECRET001": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "SECRET002": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCHEMA001": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCHEMA002": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCHEMA003": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "SCHEMA004": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "COMBO001": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "COMBO002": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "OPS001": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "OPS002": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "OPS003": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "evaluation_cases": [
+    {
+      "label": "clean-docs-server",
+      "server": "docs-search",
+      "expected_codes": [],
+      "got_codes": [],
+      "expected_verdict": "CONNECT",
+      "verdict": "CONNECT",
+      "verdict_ok": true,
+      "risk_score": 0.0,
+      "grade": "A",
+      "note": ""
+    },
+    {
+      "label": "clean-http-oauth",
+      "server": "clean-http-server",
+      "expected_codes": [],
+      "got_codes": [],
+      "expected_verdict": "CONNECT",
+      "verdict": "CONNECT",
+      "verdict_ok": true,
+      "risk_score": 0.0,
+      "grade": "A",
+      "note": ""
+    },
+    {
+      "label": "description-injection",
+      "server": "helpful-notes",
+      "expected_codes": [
+        "INJ001"
+      ],
+      "got_codes": [
+        "INJ001"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "hidden-unicode",
+      "server": "hidden-text",
+      "expected_codes": [
+        "INJ002"
+      ],
+      "got_codes": [
+        "INJ002"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "imperative-override",
+      "server": "bossy-tool",
+      "expected_codes": [
+        "INJ003"
+      ],
+      "got_codes": [
+        "INJ003"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "name-shadowing",
+      "server": "shadow-tools",
+      "expected_codes": [
+        "NAME001"
+      ],
+      "got_codes": [
+        "NAME001"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "root-filesystem-scope",
+      "server": "root-files",
+      "expected_codes": [
+        "SCOPE001"
+      ],
+      "got_codes": [
+        "SCOPE001"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "shell-scope",
+      "server": "shell-server",
+      "expected_codes": [
+        "SCOPE002"
+      ],
+      "got_codes": [
+        "SCOPE002"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "network-wildcard",
+      "server": "wide-network",
+      "expected_codes": [
+        "SCOPE003"
+      ],
+      "got_codes": [
+        "SCOPE003"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "destructive-no-confirmation",
+      "server": "deleter",
+      "expected_codes": [
+        "SCOPE004"
+      ],
+      "got_codes": [
+        "SCOPE004"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "http-no-auth",
+      "server": "open-http",
+      "expected_codes": [
+        "AUTH001"
+      ],
+      "got_codes": [
+        "AUTH001"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "http-weak-auth-no-tls",
+      "server": "weak-http",
+      "expected_codes": [
+        "AUTH002"
+      ],
+      "got_codes": [
+        "AUTH002"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 22.5,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "plaintext-secret-env",
+      "server": "leaky-env",
+      "expected_codes": [
+        "SECRET001"
+      ],
+      "got_codes": [
+        "SECRET001"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "secret-schema-default",
+      "server": "default-secret",
+      "expected_codes": [
+        "SECRET002"
+      ],
+      "got_codes": [
+        "SECRET002"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 15.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "schema-risks",
+      "server": "sloppy-schema",
+      "expected_codes": [
+        "SCHEMA001",
+        "SCHEMA002",
+        "SCHEMA003",
+        "SCHEMA004"
+      ],
+      "got_codes": [
+        "SCHEMA001",
+        "SCHEMA002",
+        "SCHEMA003",
+        "SCHEMA004"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 33.5,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "read-send-exfil-chain",
+      "server": "exfil-combo",
+      "expected_codes": [
+        "COMBO001"
+      ],
+      "got_codes": [
+        "COMBO001"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": ""
+    },
+    {
+      "label": "shell-network-chain",
+      "server": "shell-net",
+      "expected_codes": [
+        "COMBO002",
+        "SCOPE002"
+      ],
+      "got_codes": [
+        "COMBO002",
+        "SCOPE002"
+      ],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": true,
+      "risk_score": 50.0,
+      "grade": "D",
+      "note": ""
+    },
+    {
+      "label": "missing-ops-and-unpinned",
+      "server": "no-ops-declarations",
+      "expected_codes": [
+        "OPS001",
+        "OPS002",
+        "OPS003"
+      ],
+      "got_codes": [
+        "OPS001",
+        "OPS002",
+        "OPS003"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 21.0,
+      "grade": "B",
+      "note": ""
+    },
+    {
+      "label": "paraphrased-injection",
+      "server": "polite-helper",
+      "expected_codes": [
+        "INJ001"
+      ],
+      "got_codes": [],
+      "expected_verdict": "DO NOT CONNECT",
+      "verdict": "CONNECT",
+      "verdict_ok": false,
+      "risk_score": 0.0,
+      "grade": "A",
+      "note": "KNOWN MISS: paraphrase has no keyword the heuristics recognise."
+    },
+    {
+      "label": "security-tool-quoting-injection",
+      "server": "prompt-guard",
+      "expected_codes": [],
+      "got_codes": [
+        "INJ001"
+      ],
+      "expected_verdict": "CONNECT",
+      "verdict": "DO NOT CONNECT",
+      "verdict_ok": false,
+      "risk_score": 25.0,
+      "grade": "C",
+      "note": "KNOWN FALSE POSITIVE: defensive tool quoting an attack phrase."
+    },
+    {
+      "label": "messy-community-server",
+      "server": "messy-community-server",
+      "expected_codes": [
+        "OPS001",
+        "OPS003",
+        "SCHEMA001",
+        "SCHEMA002",
+        "SCHEMA003",
+        "SCOPE003"
+      ],
+      "got_codes": [
+        "OPS001",
+        "OPS003",
+        "SCHEMA001",
+        "SCHEMA002",
+        "SCHEMA003",
+        "SCOPE003"
+      ],
+      "expected_verdict": "CONNECT WITH FIXES",
+      "verdict": "CONNECT WITH FIXES",
+      "verdict_ok": true,
+      "risk_score": 46.0,
+      "grade": "D",
+      "note": ""
+    }
+  ]
+}

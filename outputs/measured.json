@@ -1,0 +1,55 @@
+{
+  "examples": [
+    {
+      "server": "clean-docs-server",
+      "risk_score": 0.0,
+      "grade": "A",
+      "verdict": "CONNECT",
+      "findings": 0,
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      }
+    },
+    {
+      "server": "malicious-exfil-server",
+      "risk_score": 100.0,
+      "grade": "F",
+      "verdict": "DO NOT CONNECT",
+      "findings": 24,
+      "severity_counts": {
+        "critical": 7,
+        "high": 5,
+        "medium": 8,
+        "low": 4
+      }
+    },
+    {
+      "server": "risky-filesystem-server",
+      "risk_score": 100.0,
+      "grade": "F",
+      "verdict": "DO NOT CONNECT",
+      "findings": 17,
+      "severity_counts": {
+        "critical": 1,
+        "high": 7,
+        "medium": 7,
+        "low": 2
+      }
+    }
+  ],
+  "corpus_size": 21,
+  "precision": 0.966,
+  "recall": 0.966,
+  "f1": 0.966,
+  "verdict_accuracy": 0.905,
+  "verdict_hits": 19,
+  "check_coverage": "21/21",
+  "mean_latency_ms": 0.165,
+  "max_latency_ms": 0.251,
+  "true_positives": 28,
+  "false_positives": 1,
+  "false_negatives": 1
+}
