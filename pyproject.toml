@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcpaudit-ai"
+version = "1.0.0"
+description = "Static security and reliability auditor for Model Context Protocol (MCP) tool-server manifests: description prompt injection, hidden unicode, tool-name shadowing, over-permissive scopes, weak HTTP auth, plaintext secrets, schema risks, dangerous read+send / shell+network tool combinations, missing rate-limit/timeout/version pinning. Documented 0-100 risk score and CONNECT / CONNECT WITH FIXES / DO NOT CONNECT verdict. Pure Python stdlib."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmad Faraz Khan" }]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "llm-agents",
+    "agentic-ai",
+    "llm-security",
+    "prompt-injection",
+    "ai-security",
+    "python",
+]
+# The auditor itself has zero runtime dependencies (pure stdlib).
+dependencies = []
+
+[project.optional-dependencies]
+demo = ["Pillow>=10"]
+
+[project.scripts]
+mcpaudit = "mcpaudit.cli:main"
+
+[tool.setuptools]
+packages = ["mcpaudit"]

@@ -1,0 +1,4 @@
+# MCPAudit AI auditor: zero runtime dependencies (pure Python stdlib).
+# Pillow is only needed to regenerate the demo charts / CLI image
+# via scripts/run_demo.py.
+Pillow>=10
